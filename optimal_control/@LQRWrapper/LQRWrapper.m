@@ -1,6 +1,27 @@
 classdef LQRWrapper
-    %LQRWRAPPER Summary of this class goes here
-    %   Detailed explanation goes here
+    %LQRWRAPPER Finite-horizon LQR regulator and tracker (LTI or LTV).
+    %   Solves the finite-horizon linear-quadratic problem
+    %     minimize  1/2 e(tf)' S_f e(tf) + 1/2 int( e' Q e + u' R u ) dt,
+    %     e = x - r,  dx/dt = A(t) x + B(t) u
+    %   with the sweep method: the Riccati equation for S(t) (and, when
+    %   tracking, the linear equation for G(t)) is integrated backward
+    %   from tf with ode45. The closed loop is then simulated forward with
+    %   Euler steps on the timeSpan grid using u = -K x (+ the G feedforward).
+    %
+    %   A and B may be numeric (LTI) or symbolic functions of t (LTV).
+    %   A non-zero referenceVector r makes it a tracking problem.
+    %
+    %   Usage:
+    %     syms t
+    %     lqr = LQRWrapper(A, B, Q, R, S_f, linspace(0, 10, 1001), [0; 0], x0);
+    %     K = lqr.getLTIKalmanGains();        % constant gain (LTI only)
+    %     [x, u] = lqr.historyStates();       % 3D arrays: [n x 1 x time]
+    %
+    %   See Examples/ for LTI/LTV regulator and tracking cases and a
+    %   cooperative adaptive cruise control (CACC) platoon.
+    %
+    %   Note: getKalman* return the LQR feedback gain K = R^-1 B' S (not a
+    %   Kalman filter gain); the name is historical.
     
     properties
         
@@ -59,6 +80,15 @@ classdef LQRWrapper
 
         function obj = LQRWrapper(A, B, Q, R, S_f, timeSpan, referenceVector, ...
                                                                     x_init)
+            % Construct the problem, validate sizes, and solve the
+            % Riccati equations over timeSpan.
+            %
+            % param A, B: state and input matrices (numeric or sym in t)
+            % param Q, R: state and input weights
+            % param S_f: terminal state weight
+            % param timeSpan: evenly spaced time grid [t0 ... tf]
+            % param referenceVector: [n x 1] reference (zeros = regulator)
+            % param x_init: [n x 1] initial state
             obj.A = A;
             obj.B = B;
             obj.Q = Q;

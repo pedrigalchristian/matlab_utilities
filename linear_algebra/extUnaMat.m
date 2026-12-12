@@ -1,11 +1,32 @@
 function [Ag, Bg, Cg] = extUnaMat(A, B, C, u)
-% Extracts submatrices for states that are inaccessible
-% Aaa = Submatrix with rows and columns that are accessible
-% Aau = Submatrix with accessible row states but unaccessible columns
-% Aua = Submatrix with unaccessible row states but accessible columns
-% Auu = Submatrix with unaccessible rows and columns
+%EXTUNAMAT Partition a state-space model into accessible and inaccessible states.
+%   [Ag, Bg, Cg] = EXTUNAMAT(A, B, C, u) reorders the states so the
+%   accessible (measured) states come first and the inaccessible states
+%   listed in u come last, then splits the matrices into blocks. This is
+%   the partitioning used to design a reduced-order observer.
 %
-% Example: [Aaa, Auu, Aau, Aua, Ar] = extUnaMat(A, [2])
+%   Inputs:
+%     A - [n x n] state matrix.
+%     B - [n x m] input matrix.
+%     C - [p x n] output matrix.
+%     u - Indices (1..n) of the inaccessible states.
+%
+%   Outputs (structs):
+%     Ag.Ar  - Reordered A (P*A*P).
+%     Ag.Aaa - Rows and columns of accessible states.
+%     Ag.Aau - Accessible rows, inaccessible columns.
+%     Ag.Aua - Inaccessible rows, accessible columns.
+%     Ag.Auu - Rows and columns of inaccessible states.
+%     Bg.Br, Bg.Ba, Bg.Bu - Reordered B and its accessible/inaccessible rows.
+%     Cg.Cr, Cg.Ca, Cg.Cu - Reordered C and its accessible/inaccessible columns.
+%
+%   Note: Ar is computed as P*A*P. The correct similarity transform is
+%   P*A*P'; the two agree only when the reordering is its own inverse
+%   (e.g. u = 2 with three states) and differ otherwise (e.g. u = 1 with
+%   three states). Likewise Cr should be C*P'.
+%
+% Worked example for A alone (older signature):
+%   [Aaa, Auu, Aau, Aua, Ar] = extUnaMat(A, [2])
 % A =      1     2     3
 %          4     5     6
 %          7     8     9
