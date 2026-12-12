@@ -1,0 +1,7 @@
+# MATLAB autosave and OS files
+*.asv
+*.m~
+.DS_Store
+
+# Compiled MEX binaries
+*.mex*
