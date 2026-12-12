@@ -1,0 +1,3 @@
+[submodule "third_party/basic-multiple-interval-pseudospectral"]
+	path = third_party/basic-multiple-interval-pseudospectral
+	url = https://github.com/danielrherber/basic-multiple-interval-pseudospectral.git
